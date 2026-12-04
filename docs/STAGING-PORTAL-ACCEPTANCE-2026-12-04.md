@@ -162,7 +162,7 @@ The ended-tenancy detail 500 had the same underlying cause: its property was arc
 
 ## Staging release — archived-resource fixes — 5 December 2026
 
-After explicit user approval, the five changed application PHP files were deployed directly to staging. Before copying, the server reported `APP_ENV=staging`, the five remote files matched the local baseline, and a private rollback copy was created at `/home/u577461158/domains/staging.tenantism.com/rentra-staging/storage/app/backups/pre-archived-resource-fix-20261205`. Only the five PHP files were replaced. There was no database migration, asset build, configuration/credential change, push send, or production change. The Hostinger public entry point and storage link were checked and preserved. This staging-only patch was not pushed or merged to Git.
+After explicit user approval, the five changed application PHP files were deployed directly to staging. Before copying, the server reported `APP_ENV=staging`, the five remote files matched the local baseline, and a private rollback copy was created at `/home/u577461158/domains/staging.tenantism.com/rentra-staging/storage/app/backups/pre-archived-resource-fix-20261205`. Only the five PHP files were replaced. There was no database migration, asset build, configuration/credential change, push send, or production change. The Hostinger public entry point and storage link were checked and preserved. The changes and QA report were committed as `bc1ccda` and pushed to `codex/fix-archived-conversation-500`; they are not merged to `main`.
 
 Verification after deployment:
 
