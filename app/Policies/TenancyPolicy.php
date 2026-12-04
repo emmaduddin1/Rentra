@@ -21,8 +21,7 @@ class TenancyPolicy
 
     public function view(User $user, Tenancy $tenancy): bool
     {
-        return $tenancy->isAvailableInMarketplace()
-            && ($this->isOwnerOfTenancy($user, $tenancy) || $tenancy->isRentedBy($user));
+        return $this->isOwnerOfTenancy($user, $tenancy) || $tenancy->isRentedBy($user);
     }
 
     public function create(User $user, Property $property): bool
@@ -34,7 +33,7 @@ class TenancyPolicy
 
     public function update(User $user, Tenancy $tenancy): bool
     {
-        return $this->isOwnerOfTenancy($user, $tenancy);
+        return $this->canManageMarketplaceTenancy($user, $tenancy);
     }
 
     /**
@@ -42,7 +41,7 @@ class TenancyPolicy
      */
     public function end(User $user, Tenancy $tenancy): bool
     {
-        return $this->isOwnerOfTenancy($user, $tenancy) && $tenancy->isActive();
+        return $this->canManageMarketplaceTenancy($user, $tenancy) && $tenancy->isActive();
     }
 
     public function acceptInvitation(User $user, Tenancy $tenancy): bool
@@ -57,7 +56,7 @@ class TenancyPolicy
 
     public function withdrawInvitation(User $user, Tenancy $tenancy): bool
     {
-        return $this->isOwnerOfTenancy($user, $tenancy) && $tenancy->isInvitationPending();
+        return $this->canManageMarketplaceTenancy($user, $tenancy) && $tenancy->isInvitationPending();
     }
 
     public function requestTermination(User $user, Tenancy $tenancy): bool
@@ -71,15 +70,19 @@ class TenancyPolicy
     {
         $tenancy = $request->tenancy;
 
-        return $this->isOwnerOfTenancy($user, $tenancy)
+        return $this->canManageMarketplaceTenancy($user, $tenancy)
             && $request->requested_by === $tenancy->renter_id
             && in_array($request->status, [TerminationRequestStatus::Pending, TerminationRequestStatus::Countered], true);
     }
 
     protected function isOwnerOfTenancy(User $user, Tenancy $tenancy): bool
     {
-        return $tenancy->isAvailableInMarketplace()
-            && $user->isOwner()
+        return $user->isOwner()
             && $tenancy->ownerId() === $user->id;
+    }
+
+    protected function canManageMarketplaceTenancy(User $user, Tenancy $tenancy): bool
+    {
+        return $tenancy->isAvailableInMarketplace() && $this->isOwnerOfTenancy($user, $tenancy);
     }
 }

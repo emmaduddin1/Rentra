@@ -393,4 +393,37 @@ class TenancyManagementTest extends TestCase
         $this->actingAs($mine->renter)->get(route('renter.tenancies.show', $mine))->assertOk();
         $this->actingAs($mine->renter)->get(route('renter.tenancies.show', $theirs))->assertForbidden();
     }
+
+    #[Test]
+    public function owner_and_renter_can_view_ended_tenancy_history_after_property_is_archived(): void
+    {
+        $tenancy = Tenancy::factory()->ended()->create();
+        $owner = $tenancy->property->owner;
+        $renter = $tenancy->renter;
+        $propertyTitle = $tenancy->property->title;
+        $tenancy->property->delete();
+
+        $this->actingAs($owner)
+            ->get(route('owner.tenancies.show', $tenancy))
+            ->assertOk()
+            ->assertSee($propertyTitle);
+
+        $this->actingAs($renter)
+            ->get(route('renter.tenancies.show', $tenancy))
+            ->assertOk()
+            ->assertSee($propertyTitle);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get(route('owner.tenancies.show', $tenancy))
+            ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->patch(route('owner.tenancies.update', $tenancy), [
+                'start_date' => now()->subMonths(6)->startOfMonth()->toDateString(),
+                'agreed_rent' => '75000.00',
+                'deposit' => '150000.00',
+                'billing_day' => 5,
+            ])
+            ->assertForbidden();
+    }
 }

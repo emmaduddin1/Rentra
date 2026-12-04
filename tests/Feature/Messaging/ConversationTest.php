@@ -87,6 +87,23 @@ class ConversationTest extends TestCase
     }
 
     #[Test]
+    public function archived_property_conversations_are_forbidden_without_causing_a_server_error(): void
+    {
+        $conversation = Conversation::factory()->create();
+        $conversation->property->delete();
+
+        $this->actingAs($conversation->owner)
+            ->get(route('conversations.show', $conversation))
+            ->assertForbidden();
+
+        $this->actingAs($conversation->renter)
+            ->post(route('conversations.messages.store', $conversation), [
+                'body' => 'Can I still message about this archived listing?',
+            ])
+            ->assertForbidden();
+    }
+
+    #[Test]
     public function rejecting_after_messages_preserves_history_and_locks_the_thread(): void
     {
         $application = Application::factory()->create(['status' => ApplicationStatus::Reviewed]);

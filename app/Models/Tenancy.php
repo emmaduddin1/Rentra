@@ -156,7 +156,8 @@ class Tenancy extends Model
 
     public function ownerId(): ?int
     {
-        return $this->property?->owner_id;
+        return $this->property?->owner_id
+            ?? $this->property()->withTrashed()->value('owner_id');
     }
 
     public function isRentedBy(User $user): bool
@@ -227,6 +228,6 @@ class Tenancy extends Model
 
     public function isAvailableInMarketplace(): bool
     {
-        return $this->property->isAvailableInMarketplace();
+        return $this->property?->isAvailableInMarketplace() ?? false;
     }
 }

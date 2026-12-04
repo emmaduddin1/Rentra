@@ -14,13 +14,13 @@ class ConversationPolicy
 
     public function view(User $user, Conversation $conversation): bool
     {
-        return $conversation->property->isAvailableInMarketplace()
+        return ($conversation->property?->isAvailableInMarketplace() ?? false)
             && $conversation->isParticipant($user);
     }
 
     public function createMessage(User $user, Conversation $conversation): bool
     {
-        return $conversation->property->isAvailableInMarketplace()
+        return ($conversation->property?->isAvailableInMarketplace() ?? false)
             && $conversation->isWritableBy($user);
     }
 }

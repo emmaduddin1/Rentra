@@ -32,7 +32,10 @@ class TenancyController extends Controller
     {
         Gate::authorize('view', $tenancy);
 
-        $tenancy->load(['property.primaryImage', 'property.owner', 'statusHistory.changer', 'terminationRequests.requester', 'terminationRequests.responder']);
+        $tenancy->load([
+            'property' => fn ($query) => $query->withTrashed(),
+            'property.primaryImage', 'property.owner', 'statusHistory.changer', 'terminationRequests.requester', 'terminationRequests.responder',
+        ]);
 
         return view('renter.tenancies.show', [
             'tenancy' => $tenancy,
