@@ -129,10 +129,10 @@ Forms were inspected without submitting them. No property, application decision,
 
 ### Current findings
 
-- **Messages:** As the renter, `/messages` rendered its empty state; directly opening `/messages/2` returned a server 500. A local fix is recorded below; staging must be updated and retested before calling the live defect resolved.
+- **Messages:** The archived-property `/messages/2` route now returns the policy's 403 access-denied page instead of a server 500. The owner message list is empty because conversations tied to archived listings remain inaccessible under the current policy.
 - **Push:** “Check delivery” reported: “This browser is connected, but no push has reached it since the delivery check was added. Your inbox can still update without push.” No Firebase push was sent during this pass, so actual push delivery remains unresolved.
 - **Listing presentation:** The public listing `house for testing` displays an unrelated Pulse logistics/app promotional image. Other visible staging listing copy includes test descriptions and the misspelling “Stufio Apartmen”; these reduce marketplace credibility.
-- **Tenancy detail:** The earlier pass recorded a server 500 on ended synthetic tenancy #7's detail page. A local fix is recorded below; staging must be updated and retested before calling the live defect resolved.
+- **Tenancy detail:** The ended synthetic tenancy #7 page was rechecked after the staging release and now renders for its owner.
 - **Mobile and accessibility:** Browser device preview is not equivalent to a real phone. A complete keyboard-only, screen-reader, contrast audit, and physical-device pass have not been completed.
 
 ### Automated validation carried forward
@@ -141,16 +141,16 @@ At the end of the 5 December follow-up, the isolated repository PHP suite passed
 
 ### Coverage statement
 
-This work gives broad, recorded coverage of the public site and the main owner and renter web journeys, plus the repository's automated test suites. It does **not** prove every screen, every route, every input/error combination, or every integration is defect-free. Still outstanding are real Android/iOS app testing on physical devices, live Firebase push delivery, API routes exercised end-to-end, staging retests for the two local fixes, and safe disposable-fixture verification for financial submissions/approvals and irreversible or housing-impacting decisions. No deployment was made during this QA pass.
+This work gives broad coverage of the public site and the main owner and renter web journeys, plus the repository's automated test suites. It does **not** prove every screen, every route, every input/error combination, or every integration is defect-free. Still outstanding are real Android/iOS app testing on physical devices, live Firebase push delivery, API routes exercised end-to-end, and safe disposable-fixture verification for financial submissions/approvals and irreversible or housing-impacting decisions. The archived tenancy detail has been rechecked on staging; archived-listing messages remain forbidden by policy.
 
 ## Follow-up: local message-route fix — 5 December 2026
 
 The message-thread 500 was traced to `ConversationPolicy`: when the linked property had been archived, Laravel's soft-delete scope made the relationship `null`, and the policy dereferenced it while checking availability. The policy now treats the missing property as unavailable, so viewing or sending on that archived-property conversation is forbidden instead of crashing. This preserves the existing rule that archived listings cannot be messaged; it does not restore access to archived listing conversations.
 
 - Added regression coverage for both opening the thread and posting to it after property archive.
-- Focused regression test passed; complete PHP suite passed: 430 tests, 2,323 assertions; `git diff --check` passed.
+- Focused regression test passed; complete PHP suite passed: 431 tests, 2,329 assertions; `git diff --check` passed.
 - Local branch: `codex/fix-archived-conversation-500`.
-- This change is local and not deployed. The live staging result must be checked after an approved staging deployment.
+- Deployed to staging after explicit approval; the post-release outcome is recorded below.
 
 ## Follow-up: local archived-tenancy history fix — 5 December 2026
 
@@ -172,3 +172,34 @@ Verification after deployment:
 - Opened `/messages/2` as that owner: it returned the app's 403 access-denied page instead of a 500. This is the existing policy for conversations attached to archived listings; messages on archived listings remain inaccessible by design.
 - Signed the owner session out; browser returned to the public homepage.
 - The local full PHP suite remains green at 431 tests / 2,329 assertions. Push delivery and the other broader QA gaps remain unresolved.
+
+## Recorded staging browser QA — 5 December 2026
+
+The user started macOS screen recording manually after the browser refused access to the local `file://` recorder page. The saved video filename and location are not yet known; add them after the user stops and saves the recording. Production remained untouched.
+
+### Recorded checks
+
+| Area | Result |
+| --- | --- |
+| Public discovery | Homepage, 7-property listings, location search (`DHA` returned 3), and property detail opened. Search results and property detail were readable. |
+| Owner portal | Login/dashboard, property list/detail/create form, tenancies and archived QA tenancy #7, renters, rent/bill reviews, maintenance, applications, reports, audit log, messages, notification inbox/settings, and profile opened. |
+| Renter portal | Login/dashboard, applications, saved listings, tenancy #2 detail, monthly history/create form, maintenance list/request/detail, messages, inbox/settings, and profile opened. |
+| Notifications | Both accounts showed browser registration. Check delivery reported: “This browser is connected, but no push has reached it since the delivery check was added.” The local **Test desktop notification** action reported “Test sent”; this did not prove Firebase push delivery or confirm a system popup in this recording. Inbox pagination moved from results 1–20 of 37 to 21–37 and back. |
+| Responsive/keyboard | Listings and renter dashboard were checked at 320, 390, 768, and 1,440 CSS pixels; no horizontal overflow was detected. The mobile menu opened and closed, and keyboard focus reached the notification control with a visible focus ring. |
+| Forms and writes | Registration, password recovery, monthly record, maintenance request, and property creation forms were inspected without submission. No financial, tenancy, property, maintenance, application, profile, or preference data was changed. The local desktop alert test and read-only delivery check were used. Both accounts were signed out. |
+
+Visual inspection found the public `house for testing` listing still uses an unrelated Pulse logistics-app promotional image. The listing data also includes staging/test copy and spelling issues recorded earlier.
+
+### Validation
+
+- `php artisan test --compact`: passed, 431 tests / 2,329 assertions.
+- `npm run test:js`: passed, 37 tests.
+- `npm run build`: passed. Vite printed the existing optional `fontaine` optimization notice.
+- `git diff --check`: passed; branch was clean before this QA note update.
+- Staging `/` and `/login` returned HTTP 200 after the code release. The five deployed PHP files passed syntax checks and matched local hashes.
+
+Automatic review rejected reading the raw private staging worker heartbeat JSON because it could contain secrets. No alternative extraction of that private file was attempted. Push transport therefore remains unverified in this pass.
+
+### Remaining live verification
+
+Safe, disposable fixtures are still needed to exercise rent submission and owner approval end-to-end without changing the real renter's tenancy or financial history. Authenticated API flows were not individually run against staging, and Android/iOS were excluded. The video file's saved path is pending the user's manual stop/save step.
