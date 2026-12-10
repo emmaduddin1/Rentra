@@ -37,16 +37,18 @@ function runAnalytics({
         target: { closest: () => ({ dataset: { analyticsDecision: choice } }) },
     });
     const queued = () => Array.from(window.dataLayer ?? [], (entry) => Array.from(entry));
+    const events = (name) => queued().filter(([command, eventName]) => command === 'event' && eventName === name);
 
-    return { scripts, choose, queued, window };
+    return { scripts, choose, queued, events, window };
 }
 
-test('analytics only loads on opt-in and sends a fixed event once', () => {
-    const { scripts, choose, queued, window } = runAnalytics();
+test('page view waits for consent and queues only once on the initial page load', () => {
+    const { scripts, choose, queued, events, window } = runAnalytics();
     assert.equal(scripts.length, 0);
+    assert.equal(queued().length, 0);
     choose('no');
     assert.equal(scripts.length, 0);
-    choose('yes');
+    assert.equal(events('page_view').length, 0);
     choose('yes');
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].referrerPolicy, 'no-referrer');
@@ -54,12 +56,24 @@ test('analytics only loads on opt-in and sends a fixed event once', () => {
     assert.equal(config.send_page_view, false);
     assert.equal(config.page_location, 'https://tenantism.com/');
     assert.equal(config.page_referrer, '');
-    const events = queued().filter(([command]) => command === 'event');
-    assert.equal(events.length, 1);
-    assert.equal(events[0][1], 'search');
-    assert.deepEqual(Object.keys(events[0][2]), ['send_to']);
+    assert.deepEqual(queued().map(([command]) => command), ['consent', 'js', 'config', 'event', 'event']);
+    assert.equal(events('page_view').length, 1);
+    assert.equal(events('page_view')[0][2].send_to, 'G-SEO123');
+    assert.deepEqual(Object.keys(events('page_view')[0][2]), ['send_to']);
+    choose('yes');
     choose('no');
     assert.equal(window['ga-disable-G-SEO123'], true);
+    choose('yes');
+    assert.equal(scripts.length, 1);
+    assert.equal(events('page_view').length, 1);
+    assert.equal(events('search').length, 1);
+});
+
+test('saved consent queues one page view on a new page load', () => {
+    const { events, choose } = runAnalytics({ preference: 'yes', event: '' });
+    assert.equal(events('page_view').length, 1);
+    choose('yes');
+    assert.equal(events('page_view').length, 1);
 });
 
 test('successful signup is queued once across duplicate pages and repeated consent', async () => {
@@ -73,7 +87,7 @@ test('successful signup is queued once across duplicate pages and repeated conse
     first.choose('yes');
     await Promise.resolve();
 
-    const queued = [...first.queued(), ...duplicate.queued()].filter(([command]) => command === 'event');
+    const queued = [...first.events('sign_up'), ...duplicate.events('sign_up')];
     assert.equal(queued.length, 1);
     assert.equal(queued[0][1], 'sign_up');
     assert.equal(queued[0][2].method, 'password');
@@ -94,12 +108,12 @@ test('signup ignores generic events, invalid receipts, history and missing locks
     pages.push(revoked);
     await Promise.resolve();
 
-    assert.equal(pages.flatMap(page => page.queued()).filter(([command]) => command === 'event').length, 0);
+    assert.equal(pages.flatMap(page => page.events('sign_up')).length, 0);
 });
 
-test('analytics ignores unknown events and reloads', () => {
+test('workflow analytics ignore unknown events and reloads', () => {
     for (const options of [{ event: 'private-information' }, { navigation: 'reload' }, { navigation: 'back_forward' }]) {
         const { queued } = runAnalytics({ preference: 'yes', ...options });
-        assert.equal(queued().filter(([command]) => command === 'event').length, 0);
+        assert.equal(queued().filter(([command, event]) => command === 'event' && event !== 'page_view').length, 0);
     }
 });

@@ -58,6 +58,7 @@ if (analytics) {
             script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
             document.head.append(script);
             loaded = true;
+            window.gtag('event', 'page_view', { send_to: measurementId });
         } else {
             window.gtag('consent', 'update', { analytics_storage: 'granted' });
         }
