@@ -1,12 +1,18 @@
 # Tenantism SEO audit and release guide
 
-Audit date: 10 December 2026. The implementation is on `codex/tenantism-seo`, branched from local `main` at `e1fc2ee`. The audit checks were read-only. SEO commit `fa79082` is deployed on staging. Production deployment is pending approval.
+Audit date: 10 December 2026. The implementation is on `codex/tenantism-seo`, branched from local `main` at `e1fc2ee`. The audit checks were read-only. SEO commit `fa79082` is deployed on staging and production.
 
 ## Staging release
 
 Hostinger staging source checksums matched the release baseline before deployment and the SEO commit afterward. The previous versions of affected files are backed up at `storage/app/backups/seo-fa79082.umQaQIuz` in the staging application. Laravel configuration, route and Blade caches were rebuilt. The existing staging environment, document-root entry point, storage links and database were preserved.
 
 Live checks returned HTTP 200 for the homepage, listing feed, an available listing, both public guides, login and health check. Public pages rendered staging-host canonicals and SEO metadata. Staging returned `X-Robots-Tag: noindex, follow`; its dynamic robots file omitted a sitemap reference and its sitemap route returned 404, as designed.
+
+## Production release
+
+Deployed the staging-verified runtime and build assets after checking the production baseline. The release backup is `storage/app/backups/seo-fa79082.bDUI6eQZ` in the production application and includes the replaced static crawler files. The existing environment, Hostinger front controller, storage link and Google verification file were preserved. Laravel caches were rebuilt without database migrations.
+
+Live checks verified HTTPS apex redirects, canonical URLs, social metadata, private-route authentication, filtered results noindex, the Google verification token, immutable caching for fingerprinted assets and staging's continued noindex. The production robots file advertises the dynamic sitemap. Its XML has four public URLs and no property details, matching the read-only production count of zero publicly visible properties. GA4 remains disabled. Google Search Console processing after the release has not yet been checked.
 
 ## Audit findings
 
@@ -97,7 +103,7 @@ Before enabling the stream, turn off Enhanced Measurement in GA4 **Admin → Dat
 - JavaScript suite passed, 39 tests, including consent gating, event allowlisting and deduplication. Vite production build passed and reported the existing optional Fontaine fallback notice.
 - Headless Chrome verified the homepage, browse page, public detail and both guides at 1,440, 390 and 320 px using the isolated local preview. All 15 renders had one H1, the expected canonical and no horizontal document overflow. Pint and Git whitespace checks passed.
 - After rollout, run Lighthouse and review field LCP, CLS and INP for homepage, feed and populated details. Evaluate responsive image variants and next-generation upload derivatives based on measured gallery size and device demand.
-- The earlier staging report documented max-only filter validation as a separate interaction issue. Search filter business logic was outside this SEO change. No live GA4, Search Console ownership session or Hostinger rewrite execution was available for this release.
+- The earlier staging report documented max-only filter validation as a separate interaction issue. Search filter business logic was outside this SEO change. Live GA4 and post-release Search Console processing remain unverified.
 
 ## Files
 
