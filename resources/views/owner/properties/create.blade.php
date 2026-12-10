@@ -1,4 +1,5 @@
 <x-layouts.app
+    :analytics-event="$analyticsEvent"
     :title="__('Add property')"
     :heading="__('Add property')"
     :subheading="__('Save it as a draft first, or publish it straight away.')"

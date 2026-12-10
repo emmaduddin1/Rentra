@@ -31,6 +31,7 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route($user->homeRoute())
+            ->with('analytics_event', 'sign_up')
             ->with('status', __('Welcome, :name.', ['name' => $user->name]));
     }
 

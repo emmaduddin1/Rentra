@@ -1,5 +1,6 @@
 {{-- SRS FR-PROP-001 / BR-013 - a separately rentable floor of a house. --}}
 <x-layouts.app
+    :analytics-event="$analyticsEvent"
     :title="__('Add floor')"
     :heading="__('Add floor')"
     :subheading="__('A floor of :house, rented and listed on its own.', ['house' => $house->title])"

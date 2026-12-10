@@ -6,6 +6,7 @@ use App\Enums\ListingPurpose;
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Support\Features;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -31,6 +32,7 @@ class HomeController extends Controller
             ->get();
 
         return view('home', [
+            'seo' => Seo::home($selectedPurpose === ListingPurpose::Sale),
             'featuredListings' => $featuredListings,
             'salesEnabled' => $salesEnabled,
             'selectedPurpose' => $selectedPurpose,

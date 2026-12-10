@@ -13,6 +13,7 @@
                 src="{{ $listing->primaryImage->url() }}"
                 alt="{{ __('Photo of :title', ['title' => $listing->title]) }}"
                 loading="lazy"
+                decoding="async"
                 class="absolute inset-0 h-full w-full object-cover transition duration-300 motion-safe:group-hover:scale-[1.02]"
             >
         @else

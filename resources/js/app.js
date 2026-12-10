@@ -1,4 +1,5 @@
 import './notifications.js';
+import './analytics.js';
 import { initPortalNavigation } from './portal-navigation.js';
 
 initPortalNavigation();

@@ -51,6 +51,7 @@ class ApplicationController extends Controller
 
         return redirect()
             ->route('renter.applications.index')
+            ->with('analytics_event', 'rental_application_submitted')
             ->with('status', __('Application sent. The owner has been notified.'));
     }
 

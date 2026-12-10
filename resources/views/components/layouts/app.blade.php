@@ -1,4 +1,4 @@
-@props(['title' => null, 'heading' => null, 'subheading' => null, 'actions' => null, 'back' => null, 'dashboard' => false])
+@props(['title' => null, 'heading' => null, 'subheading' => null, 'actions' => null, 'back' => null, 'dashboard' => false, 'seo' => null, 'analyticsEvent' => null])
 @php
     $versionedAsset = fn (string $path): string => asset($path).(file_exists(public_path($path)) ? '?v='.filemtime(public_path($path)) : '');
 @endphp
@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ? $title.' · Tenantism' : 'Tenantism' }}</title>
+    <x-seo-head :title="$title" :seo="$seo" />
     <link rel="icon" type="image/svg+xml" href="{{ $versionedAsset('favicon.svg') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $versionedAsset('icons/favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ $versionedAsset('icons/favicon-16.png') }}">
@@ -58,6 +58,7 @@
 
             <footer class="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8">
                 &copy; {{ now()->year }} Tenantism
+                <x-analytics :event="$analyticsEvent" />
             </footer>
         </div>
     @else
@@ -71,8 +72,13 @@
             {{ $slot }}
         </main>
 
-        <footer class="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8">
+        <footer class="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-slate-600 sm:px-6 lg:px-8">
             &copy; {{ now()->year }} Tenantism
+            <nav aria-label="{{ __('Product information') }}" class="mt-2 flex flex-wrap gap-4">
+                <a class="link-muted" href="{{ route('seo.property-management') }}">{{ __('Property management software') }}</a>
+                <a class="link-muted" href="{{ route('seo.how-it-works') }}">{{ __('How Tenantism works') }}</a>
+            </nav>
+            <x-analytics :event="$analyticsEvent" />
         </footer>
     @endauth
 

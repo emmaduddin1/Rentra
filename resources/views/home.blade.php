@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('Rental listings')">
+<x-layouts.app :title="__('Rental listings')" :seo="$seo">
     @php
         $categoryOptions = collect($categories)
             ->mapWithKeys(fn ($category) => [$category->id => $category->group->label().' · '.$category->name])
@@ -16,8 +16,6 @@
         <div
             class="relative col-start-1 row-start-1 overflow-hidden rounded-t-card bg-brand-700 bg-cover bg-center lg:bg-[position:center_48%]"
             style="background-image: url('{{ $heroUrl }}')"
-            role="img"
-            aria-label="{{ __('A modern home at sunset') }}"
         >
             <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/20"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-slate-950/10"></div>
@@ -167,6 +165,7 @@
                                 src="{{ $areaListing->primaryImage->url() }}"
                                 alt="{{ __('Property photo for :area', ['area' => $areaListing->area]) }}"
                                 loading="lazy"
+                                decoding="async"
                                 class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                             >
                         @endif
@@ -189,7 +188,7 @@
                 <p class="mt-4 max-w-xl text-base font-medium text-slate-200">
                     {{ __('List your properties, review applications, invite renters, and keep rent, bills and maintenance organised in one place.') }}
                 </p>
-                <a href="{{ $ownerCta }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-slate-900 shadow-xs transition hover:bg-rental-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+                <a href="{{ auth()->check() ? $ownerCta : route('seo.property-management') }}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-slate-900 shadow-xs transition hover:bg-rental-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
                     {{ __('Explore property management') }}
                     <x-icon name="arrow-right" class="size-4" />
                 </a>

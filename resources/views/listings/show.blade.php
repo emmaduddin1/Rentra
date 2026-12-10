@@ -4,7 +4,7 @@
     $hero = $gallery->firstWhere('is_primary', true) ?? $gallery->first();
 @endphp
 
-<x-layouts.app :title="$property->title">
+<x-layouts.app :title="$seo ? $property->title : __('Listing preview')" :seo="$seo" :analytics-event="$analyticsEvent">
     @unless ($property->isPubliclyVisible())
         {{-- Only the owner can reach this state (ListingController 404s everyone else). --}}
         <x-alert variant="warning" role="status" class="mb-6">
@@ -27,7 +27,7 @@
             <div class="card overflow-hidden">
                 <div class="aspect-video bg-slate-100">
                     @if ($hero)
-                        <img src="{{ $hero->url() }}" alt="{{ __('Photo of :title', ['title' => $property->title]) }}" class="h-full w-full object-cover">
+                        <img src="{{ $hero->url() }}" alt="{{ __('Photo of :title', ['title' => $property->title]) }}" fetchpriority="high" class="h-full w-full object-cover">
                     @else
                         <span class="flex h-full w-full items-center justify-center text-sm text-slate-400">{{ __('No photo provided') }}</span>
                     @endif
@@ -37,7 +37,7 @@
                     <div class="grid grid-cols-4 gap-2 p-2 sm:grid-cols-6">
                         @foreach ($gallery as $image)
                             <a href="{{ $image->url() }}" target="_blank" rel="noopener" class="block aspect-square overflow-hidden rounded-md border border-slate-200">
-                                <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                <img src="{{ $image->url() }}" alt="{{ __('View property photo :number', ['number' => $loop->iteration]) }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
                             </a>
                         @endforeach
                     </div>

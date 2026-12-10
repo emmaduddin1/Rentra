@@ -36,6 +36,7 @@ class PropertyFloorController extends Controller
         Gate::authorize('addFloor', $property);
 
         return view('owner.properties.floors.create', [
+            'analyticsEvent' => 'start_property_listing',
             'house' => $property,
             'floor' => new Property([
                 'status' => PropertyStatus::Available,
@@ -66,9 +67,13 @@ class PropertyFloorController extends Controller
             actor: $request->user(),
         );
 
-        return redirect()
+        $response = redirect()
             ->route('owner.properties.show', $floor)
             ->with('status', __('Floor added. It is listed and rented on its own.'));
+
+        return $floor->isPubliclyVisible()
+            ? $response->with('analytics_event', 'property_listing_published')
+            : $response;
     }
 
     /**

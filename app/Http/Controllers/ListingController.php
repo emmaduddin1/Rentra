@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Support\Features;
+use App\Support\Seo;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -45,8 +46,28 @@ class ListingController extends Controller
         $filters['min_price'] ??= $filters['min_rent'] ?? null;
         $filters['max_price'] ??= $filters['max_rent'] ?? null;
 
+        $listings = $this->query($filters);
+        $filtered = collect($filters)->except('listing_purpose')->contains(fn ($value) => filled($value));
+        $forSale = $filters['listing_purpose'] === ListingPurpose::Sale->value;
+        $page = $listings->currentPage();
+        $indexable = ! $filtered && ($page === 1 && ! $forSale || $listings->isNotEmpty());
+        $canonical = Seo::url('listings.index', [
+            ...($forSale ? ['listing_purpose' => 'sale'] : []),
+            ...($page > 1 ? ['page' => $page] : []),
+        ]);
+        $title = $forSale ? 'Properties for Sale in Pakistan' : 'Rental Properties in Pakistan';
+
         return view('listings.index', [
-            'listings' => $this->query($filters),
+            'seo' => Seo::page(
+                $title.($page > 1 ? ' – Page '.$page : '').' | Tenantism',
+                $forSale
+                    ? 'Explore public property listings for sale in Pakistan. Compare locations, prices, photos and property details on Tenantism.'
+                    : 'Browse houses, apartments and commercial spaces for rent in Pakistan. Compare monthly rent, photos and listing details on Tenantism.',
+                $indexable ? $canonical : null,
+                indexable: $indexable,
+            ),
+            'analyticsEvent' => $filtered && $page === 1 ? 'search' : null,
+            'listings' => $listings,
             'filters' => $filters,
             'types' => PropertyType::cases(),
             'purposes' => $salesEnabled ? ListingPurpose::cases() : [ListingPurpose::Rent],
@@ -72,6 +93,8 @@ class ListingController extends Controller
         $property->load(['images', 'videos', 'owner', 'house', 'category', 'amenities']);
 
         return view('listings.show', [
+            'seo' => Seo::listing($property),
+            'analyticsEvent' => $property->isPubliclyVisible() ? 'view_property' : null,
             'property' => $property,
             // FR-APP-004 - the other floors of the same house are the closest
             // thing there is to this listing, so they come before area matches.

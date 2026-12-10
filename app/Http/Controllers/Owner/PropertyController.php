@@ -108,6 +108,7 @@ class PropertyController extends Controller
         Gate::authorize('create', Property::class);
 
         return view('owner.properties.create', [
+            'analyticsEvent' => 'start_property_listing',
             'property' => new Property([
                 'status' => PropertyStatus::Available,
                 'publication_status' => PublicationStatus::Draft,
@@ -140,9 +141,13 @@ class PropertyController extends Controller
             videos: $request->uploadedVideos(),
         );
 
-        return redirect()
+        $response = redirect()
             ->route('owner.properties.show', $property)
             ->with('status', __('Property created.'));
+
+        return $property->isPubliclyVisible()
+            ? $response->with('analytics_event', 'property_listing_published')
+            : $response;
     }
 
     public function show(Property $property): View
@@ -207,6 +212,7 @@ class PropertyController extends Controller
         abort_unless($property->isAvailableInMarketplace(), 404);
 
         Gate::authorize('update', $property);
+        $wasPublished = $property->publication_status === PublicationStatus::Published;
 
         $updateProperty->handle(
             property: $property,
@@ -216,9 +222,13 @@ class PropertyController extends Controller
             videos: $request->uploadedVideos(),
         );
 
-        return redirect()
+        $response = redirect()
             ->route('owner.properties.show', $property)
             ->with('status', __('Property updated.'));
+
+        return ! $wasPublished && $property->isPubliclyVisible()
+            ? $response->with('analytics_event', 'property_listing_published')
+            : $response;
     }
 
     /**

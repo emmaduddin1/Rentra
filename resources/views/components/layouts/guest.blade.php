@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ? $title.' · Tenantism' : 'Tenantism' }}</title>
+    <x-seo-head :title="$title" />
     <link rel="icon" type="image/svg+xml" href="{{ $versionedAsset('favicon.svg') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ $versionedAsset('icons/favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ $versionedAsset('icons/favicon-16.png') }}">

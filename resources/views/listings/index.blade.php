@@ -1,5 +1,7 @@
 <x-layouts.app
     :title="__('Listings')"
+    :seo="$seo"
+    :analytics-event="$analyticsEvent"
     :heading="__('Available properties')"
     :subheading="$salesEnabled ? __('Find a place to rent or buy. Compare prices, photos and details.') : __('Find your next place. Compare rent, photos and property details.')"
 >
