@@ -1,6 +1,12 @@
 # Tenantism SEO audit and release guide
 
-Audit date: 10 December 2026. The implementation is on `codex/tenantism-seo`, branched from local `main` at `e1fc2ee`. Live checks were read-only. The branch has not been deployed.
+Audit date: 10 December 2026. The implementation is on `codex/tenantism-seo`, branched from local `main` at `e1fc2ee`. The audit checks were read-only. SEO commit `fa79082` is deployed on staging. Production deployment is pending approval.
+
+## Staging release
+
+Hostinger staging source checksums matched the release baseline before deployment and the SEO commit afterward. The previous versions of affected files are backed up at `storage/app/backups/seo-fa79082.umQaQIuz` in the staging application. Laravel configuration, route and Blade caches were rebuilt. The existing staging environment, document-root entry point, storage links and database were preserved.
+
+Live checks returned HTTP 200 for the homepage, listing feed, an available listing, both public guides, login and health check. Public pages rendered staging-host canonicals and SEO metadata. Staging returned `X-Robots-Tag: noindex, follow`; its dynamic robots file omitted a sitemap reference and its sitemap route returned 404, as designed.
 
 ## Audit findings
 
