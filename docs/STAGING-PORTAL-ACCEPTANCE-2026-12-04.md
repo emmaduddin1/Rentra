@@ -203,3 +203,50 @@ Automatic review rejected reading the raw private staging worker heartbeat JSON 
 ### Remaining live verification
 
 Safe, disposable fixtures are still needed to exercise rent submission and owner approval end-to-end without changing the real renter's tenancy or financial history. Authenticated API flows were not individually run against staging, and Android/iOS were excluded. The video file's saved path is pending the user's manual stop/save step.
+
+## Recorded staging QA restart — 7 December 2026
+
+At the user's request, the walkthrough restarted from the public staging homepage and stayed on desktop web. Mobile responsive testing and Android/iOS were excluded. Production was not opened or changed.
+
+### Screens revisited
+
+| Area | Checks during this restart |
+| --- | --- |
+| Public site | Homepage, category shortcuts, public listings, expanded search filters, property detail #11, registration, and password-recovery form. The property detail showed gallery images, rent, size, amenities, address privacy, owner contact/login prompts, and related listings. Account creation and password reset were not submitted. |
+| Owner | Signed in with the supplied staging account; dashboard and properties, tenancies, renters, rent/bill reviews, maintenance, applications, messages, reports, audit log, notifications/settings, and profile pages were opened. Create/update and financial decision forms were not submitted. |
+| Renter | Signed in with the supplied staging account; dashboard, applications, favorites, tenancy list/detail #2, rent/bill list and draft detail #3, maintenance list/detail #2 and request form, messages, notifications, and account forms were opened. No existing account records were changed. |
+| Search | Expanded filters showed minimum/maximum size, unit, and building use. A max-only rent/location submission did not preserve the entered values or query in this run and returned to the 7-property unfiltered state. In a prior fresh attempt, submitting max price without min price displayed “The max price field must be greater than or equal to min price.” Treat max-only filtering as a reproducible search defect requiring a focused follow-up. |
+| Notifications | Renter inbox showed 38 results and 9 unread; owner inbox showed 35 results and 4 unread. Topic preferences were enabled. Desktop alerts showed enabled/registered; the local test action displayed “Test sent.” A fresh delivery check still reported that no push had reached the browser since delivery checks were added. This does not establish Firebase transport delivery. |
+
+### Findings and limits
+
+- Both owner and renter `/messages` pages showed “No messages yet” while the QA property was archived. As a controlled follow-up, QA property #14 was temporarily restored (it remained unpublished), and its existing `/messages/2` conversation opened with both the prior owner message and renter reply. The property was immediately archived again. This indicates the earlier empty state was consistent with archived-listing access policy; the historical inbox item remains, but no new message was sent in this restart.
+- The renter's existing tenancy #2 remained “Termination requested” with a requested end date of 26 Nov 2026. Its cancellation note and historic terms were visible. It was intentionally left untouched.
+- The renter's November 2026 record #3 remained Draft; its detail showed Rs 105,000 rent due, Rs 0 received, and Rs 105,000 outstanding. October's record remained Frozen. Neither was edited or submitted.
+- Maintenance #2 rendered its completion state and comment timeline. The request form exposed amount, payer, responsible party, reimbursement, attachment, and expense-note fields; it was not submitted.
+- Owner property create/edit forms rendered, including listing details, utility-payment defaults, image/video controls, and floor-by-floor rental settings. Existing property #12 showed three photos and one occupied/published floor. The owner tenancy-create page showed “No property is free to rent,” so no invitation could be safely created from the current portfolio.
+- Owner application #3 and monthly-record detail #3 rendered with response/payment controls. Both were existing renter records and were left unchanged; the monthly record remained a Draft.
+- The notification inbox and settings rendered. “Test sent” is the local browser test result only; “Check delivery” still reported no push receipt. System popup delivery and Firebase transport were not certified by this restart.
+- No application, tenancy, payment, monthly record, maintenance request, profile, favorite, or notification preference was changed during this restart. QA property #14 alone was temporarily restored and then returned to its original archived/unpublished state; it was never republished or publicly visible during this check.
+
+This is a broad desktop portal recheck, not proof that every route, API endpoint, validation path, integration, or end-to-end state transition works. Financial submission/approval using a safe disposable tenancy, application decisions, tenancy acceptance/termination, upload flows, and authenticated live API workflows still need dedicated controlled verification. Android/iOS and responsive mobile remain explicitly out of scope.
+
+### Automated validation — 7 December 2026
+
+- `php artisan test --compact`: passed, 431 tests / 2,329 assertions.
+- `npm run test:js`: passed, 37 tests.
+- `npm run build`: passed; Vite printed the optional `fontaine` optimization notice.
+- `git diff --check`: passed before this report update.
+- A manual macOS screen recording is present at [Screen Recording 2026-12-07 at 5.36.13 PM.mov](</Users/waleed/Desktop/Screen Recording 2026-12-07 at 5.36.13 PM.mov>), about 23 MB. Its duration and full playback were not verified in this pass.
+
+### QA invitation retry — 7 December 2026
+
+To continue the renter invitation flow, two staging-only QA renter accounts were created after the original QA renter login could not be used. The owner tenancy screen showed the new invitation, but did not render the one-time password needed for either new renter login. The application code expects that password to be flashed and displayed on the tenancy detail page, so the account-creation/login handoff is currently blocked in the staging UI.
+
+- QA tenancy invitation #9 to QA renter #13 remains **Invitation pending** at Rs 1,000/month, zero deposit, and a 7 December 2026 start date. It was left pending for the user-approved QA flow.
+- Retry invitation #10 to QA renter #14 was **withdrawn** as cleanup after its one-time password also failed to render. It was not accepted.
+- Earlier QA invitation #8 remains withdrawn. No QA invitation was accepted, and no payment, financial record, contract, or real tenancy was changed.
+- QA property #14 remains active in the owner's inventory but unpublished; it was not publicly listed during this retry.
+- The renter acceptance step was not reached. Continue only after the staging one-time-password handoff is repaired or a safe login method is available; stop before clicking acceptance so the user can take control at that binding step.
+
+The manual screen recording was left under the user's control. The previously located 23 MB video at `/Users/waleed/Desktop/Screen Recording 2026-12-07 at 5.36.13 PM.mov` has not been checked for duration or full playback; do not treat it as verified coverage of this retry.
