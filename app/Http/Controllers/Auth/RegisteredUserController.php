@@ -6,9 +6,11 @@ use App\Actions\Auth\RegisterUser;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Support\Analytics;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -30,9 +32,14 @@ class RegisteredUserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route($user->homeRoute())
-            ->with('analytics_event', 'sign_up')
+        $response = redirect()->route($user->homeRoute())
             ->with('status', __('Welcome, :name.', ['name' => $user->name]));
+
+        if (Analytics::measurementId($request) !== null) {
+            $response->with('analytics_signup', (string) Str::uuid());
+        }
+
+        return $response;
     }
 
     /**

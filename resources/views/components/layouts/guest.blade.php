@@ -38,6 +38,9 @@
         </div>
 
         <a href="{{ route('listings.index') }}" class="link-muted mt-6 text-sm">{{ __('Browse listings') }}</a>
+        @if (request()->routeIs('login', 'register'))
+            <x-analytics />
+        @endif
     </div>
 
     <div

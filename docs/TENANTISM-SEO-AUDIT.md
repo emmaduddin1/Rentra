@@ -48,6 +48,10 @@ Leave `GA4_MEASUREMENT_ID` empty during the initial rollout. When approved, set 
 
 Explicit events: `sign_up`, `login`, `search`, `view_property`, `start_property_listing`, `property_listing_published` and `rental_application_submitted`. Successful web workflow events are carried by one-time session flash data. Search and property-view events are attributed to the rendered page. Reloads and back/forward loads are suppressed. A publication event represents an action that moves a listing into the published and publicly visible state.
 
+The local GA4 follow-up gives each successful web registration a random, single-use session receipt. After opt-in, the browser uses a Web Lock and local storage to queue one `sign_up` for that receipt across tabs and repeated consent clicks. The receipt stays in the browser. Google receives the fixed event name and `method: password`, without the user's email, phone or account ID. If consent or browser deduplication storage is unavailable, the event is skipped. This verifies one app-side dispatch, with delivery dependent on the browser and Google.
+
+To verify the measurement ID, open GA4 **Admin → Data streams**, choose the web stream for `https://tenantism.com`, and confirm its **Measurement ID** in the stream details. Only use that verified value in the production `GA4_MEASUREMENT_ID` setting. [Google's verification guide](https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot)
+
 Before enabling the stream, turn off Enhanced Measurement in GA4 **Admin → Data streams → Web stream**, keep ads signals and user-provided data collection disabled, and review the site's privacy disclosure and consent wording for the rollout. Verify in browser Network and GA4 Realtime that there are no Google requests before consent, no collection after opting out, and no actual URL paths, query values, titles or contact data in the consented measurement payloads. GA4 collector delivery has not been tested with a real ID. [Google Analytics stream setup](https://support.google.com/analytics/answer/9304153)
 
 ## Hostinger deployment
